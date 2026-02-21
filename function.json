@@ -1,0 +1,151 @@
+{
+  "type": "scalar.function",
+  "input_schema": {
+    "type": "object",
+    "description": "A photograph containing a cat to be evaluated for focal clarity — the degree to which the cat emerges as the immediate, unmistakable subject of the image.",
+    "properties": {
+      "image": {
+        "type": "image",
+        "description": "A photograph containing a cat. The image may come from any source, setting, or condition — indoor or outdoor, close-up or distant, professionally composed or casually captured. The function evaluates the visual relationship between the cat and its surroundings to determine how clearly the cat registers as the unambiguous subject."
+      }
+    },
+    "required": [
+      "image"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "vector.completion",
+      "skip": null,
+      "messages": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "I'm curating photos for a minimalist cat calendar where each cat needs to be shown against a clean, uncluttered setting. Here's a photo I'm considering. How would you describe the background — is it clean and simple, or busy and cluttered?"
+            },
+            {
+              "$jmespath": "input.image"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "The background is busy and visually demanding — it's filled with clutter, distinct objects, or busy patterns that make the setting feel noisy and crowded. There's a lot competing for the viewer's eye throughout the frame. This wouldn't suit a minimalist presentation at all."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The background is moderately clean. There are some elements present, but they don't completely overwhelm the scene. It's not perfectly minimal, but it isn't heavily cluttered either — it could work depending on how strict your minimalist criteria are."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The background is beautifully clean and uncluttered. It recedes naturally behind the cat, with minimal visual noise or distracting elements. The setting feels calm and simple, giving the cat an uncontested stage. This would be a great fit for a minimalist calendar."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][0] * 0.0 + output['scores'][1] * 0.5 + output['scores'][2] * 1.0"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "skip": null,
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are a photography instructor giving feedback on student work. Focus specifically on how well the subject visually separates from the background — consider contrast in color, tone, texture, and lighting between the cat and its surroundings."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "Here's my latest cat photo. How well does the cat visually separate from its background?"
+            },
+            {
+              "$jmespath": "input.image"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "The cat blends into its surroundings here. Similar colors, tones, or patterns between the cat and the background make it hard to trace where the cat ends and the environment begins. The edges are lost, and the cat nearly dissolves into the scene. You'll want to look for settings where the cat's fur contrasts more strongly with what's behind it."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The cat is reasonably distinguishable from the background. Some edges read clearly while others soften into the surroundings. There's moderate contrast between the subject and its environment — enough to make the cat identifiable, but not enough to give it a truly crisp, clean separation."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The cat separates beautifully from its background. There's strong contrast in color, tone, or texture that gives the cat a crisp, readable silhouette. You can immediately trace its form as distinct from the environment. The lighting and color relationship between subject and background are working very well here."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][0] * 0.0 + output['scores'][1] * 0.5 + output['scores'][2] * 1.0"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "skip": null,
+      "messages": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "$jmespath": "input.image"
+            },
+            {
+              "type": "text",
+              "text": "I took this photo of my cat. When you look at this image, is the cat the first and most dominant thing you notice, or does something else compete for your attention?"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "Honestly, other elements in the image grab my attention before the cat does. There are competing visual features — other objects, faces, bright colors, or striking details — that pull focus away. The cat isn't the dominant presence in this frame, and I find my eye wandering to other things first."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The cat catches my eye, but it shares attention with other elements in the scene. I notice it, but my gaze also drifts to other features in the frame. The cat is present but not unchallenged — it has to compete for visual primacy."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The cat is absolutely the first and most dominant thing I notice. My eye goes straight to it, and nothing else in the frame comes close to competing for attention. This is unmistakably a picture of a cat, and the cat commands the entire image."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][0] * 0.0 + output['scores'][1] * 0.5 + output['scores'][2] * 1.0"
+      }
+    }
+  ],
+  "description": "Scores how clearly a cat emerges as the unmistakable subject of a photograph (0 to 1) by evaluating background simplicity, subject-background distinction through color and tonal contrast, and attentional dominance over competing visual elements in the frame."
+}
